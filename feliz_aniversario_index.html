@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Feliz Aniversário 🎉</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #FFF3B0;
+      font-family: 'Cormorant Garamond', serif;
+      color: #333;
+      text-align: center;
+      overflow: hidden; /* confetes/fogos sem scroll */
+    }
+
+    .card {
+      background: white;
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      max-width: 720px;
+      width: calc(100% - 40px);
+      position: relative;
+      z-index: 4; /* acima de confete e fogos */
+    }
+
+    h1 {
+      font-size: 2.4em;
+      margin-bottom: 18px;
+    }
+
+    p {
+      font-size: 1.25em;
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    .spacer { height: 18px; }
+
+    button {
+      margin-top: 18px;
+      padding: 14px 28px;
+      font-size: 1.1em;
+      border: none;
+      border-radius: 30px;
+      background: #4da3ff;
+      color: white;
+      cursor: pointer;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+      width: 100%;
+    }
+
+    button:hover { filter: brightness(0.95); }
+
+    .options button {
+      background: #f3f3f3;
+      color: #333;
+      box-shadow: none;
+      border: 1px solid #e6e6e6;
+    }
+
+    .options button:hover { background: #eaeaea; }
+
+    .prizes {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-top: 18px;
+      text-align: left;
+    }
+
+    .prize {
+      border: 1px solid #eaeaea;
+      border-radius: 16px;
+      padding: 16px;
+      background: #fff;
+    }
+
+    .prize-title {
+      font-size: 1.35em;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .prize-desc {
+      font-size: 1.1em;
+      line-height: 1.45;
+      margin: 0;
+    }
+
+    .small-note {
+      font-size: 1.05em;
+      opacity: 0.85;
+    }
+
+    /* ===== CONFETE (BASE - LENTO, SEMPRE) ===== */
+    .confetti-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    #confettiBase {
+      display: block;        /* sempre */
+      opacity: 0.55;         /* mais leve */
+      filter: saturate(0.95);
+    }
+
+    #confettiParty {
+      display: none;         /* liga só na page12 */
+      opacity: 0.95;         /* mais intenso */
+    }
+
+    .confetti {
+      position: absolute;
+      top: -12vh;
+      width: 10px;
+      height: 16px;
+      border-radius: 2px;
+      animation-name: fall, spin;
+      animation-timing-function: linear, ease-in-out;
+      animation-iteration-count: infinite, infinite;
+      will-change: transform;
+    }
+
+    @keyframes fall {
+      0%   { transform: translateY(-12vh); }
+      100% { transform: translateY(120vh); }
+    }
+
+    @keyframes spin {
+      0%   { rotate: 0deg; }
+      100% { rotate: 360deg; }
+    }
+
+    /* ===== FOGOS (somente page12) ===== */
+    #fireworksCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 2; /* acima do confete, abaixo do card */
+      display: none; /* liga só na page12 */
+    }
+
+    .big-happy {
+      font-size: 3em;
+      font-weight: 600;
+      margin-top: 10px;
+      display: inline-block;
+    }
+
+    /* PULSE (só na última tela) */
+    .pulse {
+      animation: pulse 1.15s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%   { transform: scale(1); }
+      50%  { transform: scale(1.045); }
+      100% { transform: scale(1); }
+    }
+
+    .sub-happy {
+      margin-top: 10px;
+      font-size: 1.25em;
+      opacity: 0.85;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- confete base (sempre) -->
+  <div class="confetti-layer" id="confettiBase"></div>
+
+  <!-- confete extra (só page12) -->
+  <div class="confetti-layer" id="confettiParty"></div>
+
+  <!-- fogos (só page12) -->
+  <canvas id="fireworksCanvas"></canvas>
+
+  <!-- TELA 1 -->
+  <div class="card" id="page1">
+    <h1>🎂 Feliz Aniversário! 🎉</h1>
+    <p>
+      Bom, este já é o nono aniversário ao seu lado, meu amor.
+      Já foram tantas datas juntos que está cada vez mais difícil te presentear,
+      mas acho que este é um bom jeitinho de começar.... 💙
+    </p>
+    <button onclick="goToPage(2)">Aperte aqui</button>
+  </div>
+
+  <!-- TELA 2 -->
+  <div class="card" id="page2" style="display:none;">
+    <h1>🎁 Surpresa 🎉</h1>
+    <p>
+      Andrieli Lopes Furtado, você foi sorteada para concorrer a um incrível presente
+      de aniversário. Cruze os dedos desde já e torça bastante.
+    </p>
+    <button onclick="goToPage(3)">Revelar surpresa</button>
+  </div>
+
+  <!-- TELA 3 -->
+  <div class="card" id="page3" style="display:none;">
+    <h1>📝 Cadastro</h1>
+    <p>
+      Antes de mais nada, precisamos ter certeza de que é você mesma, Andrieli!
+      Então faremos algumas perguntas super rápidas para o cadastro.
+      Confia 😌
+    </p>
+    <button onclick="goToPage(4)">Cadastrar</button>
+  </div>
+
+  <!-- PERGUNTA 1 -->
+  <div class="card" id="page4" style="display:none;">
+    <h1>❓ Pergunta 1</h1>
+    <p>Qual é o seu time?</p>
+    <div class="spacer"></div>
+    <div class="options">
+      <button onclick="checkAnswer(1,3,5)">Flamengo</button>
+      <button onclick="checkAnswer(2,3,5)">Real Madrid</button>
+      <button onclick="checkAnswer(3,3,5)">Grêmio</button>
+      <button onclick="checkAnswer(4,3,5)">Internacional</button>
+    </div>
+  </div>
+
+  <!-- PERGUNTA 2 -->
+  <div class="card" id="page5" style="display:none;">
+    <h1>❓ Pergunta 2</h1>
+    <p>Quantos anos você está fazendo?</p>
+    <div class="spacer"></div>
+    <div class="options">
+      <button onclick="checkAnswer(1,4,6)">15 anos</button>
+      <button onclick="checkAnswer(2,4,6)">29 anos</button>
+      <button onclick="checkAnswer(3,4,6)">7 anos</button>
+      <button onclick="checkAnswer(4,4,6)">23 anos</button>
+    </div>
+  </div>
+
+  <!-- PERGUNTA 3 -->
+  <div class="card" id="page6" style="display:none;">
+    <h1>❓ Pergunta 3</h1>
+    <p>Qual é a sua flor favorita?</p>
+    <div class="spacer"></div>
+    <div class="options">
+      <button onclick="checkAnswer(1,1,7)">Girassol</button>
+      <button onclick="checkAnswer(2,1,7)">Rosas brancas</button>
+      <button onclick="checkAnswer(3,1,7)">Rosas vermelhas</button>
+      <button onclick="checkAnswer(4,1,7)">Lírios</button>
+    </div>
+  </div>
+
+  <!-- PERGUNTA 4 -->
+  <div class="card" id="page7" style="display:none;">
+    <h1>❓ Pergunta 4</h1>
+    <p>Qual é a pessoa que você mais ama no mundo?</p>
+    <div class="spacer"></div>
+    <div class="options">
+      <button onclick="checkAnswer(1,3,8)">Sua mãe</button>
+      <button onclick="checkAnswer(2,3,8)">A Pipi</button>
+      <button onclick="checkAnswer(3,3,8)">O Ricielli</button>
+      <button onclick="checkAnswer(4,3,8)">O Livinho</button>
+    </div>
+  </div>
+
+  <!-- CADASTRO CONCLUÍDO -->
+  <div class="card" id="page8" style="display:none;">
+    <h1>✅ Cadastro concluído</h1>
+    <p>
+      Cadastro concluído com sucesso! 💙<br><br>
+      E agora precisamos autenticar sua digital.
+      Como o programador é pobre e não tem um leitor de digitais,
+      infelizmente teremos que ler seus lábios, senhora. 😈
+    </p>
+    <button onclick="goToPage(9)">Finalizar cadastro</button>
+  </div>
+
+  <!-- ETAPA FINAL -->
+  <div class="card" id="page9" style="display:none;">
+    <h1>🎟️ Etapa final</h1>
+    <p>
+      Você está elegível a 4 prêmios, mas só poderá escolher um.
+      Decida com muita sabedoria, pois não poderá voltar atrás.
+    </p>
+    <button onclick="goToPage(10)">Revelar prêmio</button>
+    <div class="spacer"></div>
+    <p class="small-note">*Respira fundo… é uma escolha que define a história.* 😌</p>
+  </div>
+
+  <!-- PRÊMIOS -->
+  <div class="card" id="page10" style="display:none;">
+    <h1>🏆 Escolha seu prêmio</h1>
+    <p>Selecione com cuidado… o sistema é implacável.</p>
+
+    <div class="prizes">
+      <div class="prize">
+        <div class="prize-title">1) Uma moto super foda 🏍️💨</div>
+        <p class="prize-desc">
+          Vem com modo “vruuumm” e um botão secreto chamado “responsabilidade”.
+        </p>
+        <button onclick="choosePrize(1)">Escolher a moto 🏍️</button>
+      </div>
+
+      <div class="prize">
+        <div class="prize-title">2) Um iPhone 17 Ultra Mega Plus 📱✨</div>
+        <p class="prize-desc">
+          Tira foto até de pensamento.
+        </p>
+        <button onclick="choosePrize(2)">Escolher o iPhone 📱</button>
+      </div>
+
+      <div class="prize">
+        <div class="prize-title">3) Conhecer a Virginia com tudo pago ✈️😎</div>
+        <p class="prize-desc">
+          Pacote inclui: “oi Virginia”, uma selfie tremida e só pode conhecer uma Maria.
+        </p>
+        <button onclick="choosePrize(3)">Escolher a viagem ✈️</button>
+      </div>
+
+      <div class="prize">
+        <div class="prize-title">4) Um super presente romântico feito à mão 💌🧵</div>
+        <p class="prize-desc">
+          Criado pelo seu amor, a pessoa mais importante da sua vida.
+          Talvez você nunca mais receba algo assim…
+          aproveite agora que ele está pobre e mostre que o amor não tem preço. 💙
+        </p>
+        <button onclick="choosePrize(4)">Escolher o presente romântico 💙</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TELA ROMÂNTICA (apenas se escolher a opção 4) -->
+  <div class="card" id="page11" style="display:none;">
+    <h1>💙 Você escolheu com o coração</h1>
+    <p>
+      Parabéns, meu amor… você fez a escolha mais bonita de todas. <br>
+      Mas agora precisa comecar a falar sério <br>
+      Respira fundo e sente isso: o que a gente tem é raro, é leve e é verdadeiro. <br>
+      Eu tenho muito orgulho de você, da sua essência e do seu jeito de amar. <br>
+      Obrigado por caminhar comigo — por ser casa, por ser paz e por ser riso. <br>
+      Feliz aniversário… hoje eu só quero te lembrar que você é o meu melhor “sim”. 💙
+    </p>
+
+    <button onclick="goToPage(12)">Fim</button>
+  </div>
+
+  <!-- TELA 12 (feliz + confete + fogos + pulse) -->
+  <div class="card" id="page12" style="display:none;">
+    <h1>🎉🎉🎉</h1>
+    <div class="big-happy" id="openBoxText">pode abrir a caixa</div>
+    <div class="sub-happy">Agora sim 😌💙</div>
+  </div>
+
+  <script>
+    function goToPage(pageNumber) {
+      for (let i = 1; i <= 12; i++) {
+        const page = document.getElementById('page' + i);
+        if (page) page.style.display = 'none';
+      }
+      document.getElementById('page' + pageNumber).style.display = 'block';
+
+      const party = document.getElementById('confettiParty');
+      const fw = document.getElementById('fireworksCanvas');
+      const txt = document.getElementById('openBoxText');
+
+      if (pageNumber === 12) {
+        party.style.display = 'block';
+        fw.style.display = 'block';
+        if (txt) txt.classList.add('pulse');
+        startFireworks();
+      } else {
+        party.style.display = 'none';
+        fw.style.display = 'none';
+        if (txt) txt.classList.remove('pulse');
+        stopFireworks();
+      }
+    }
+
+    function checkAnswer(selected, correct, nextPage) {
+      if (selected === correct) {
+        goToPage(nextPage);
+      } else {
+        alert('Você errou, beije o desenvolvedor do site 😘');
+      }
+    }
+
+    function choosePrize(option) {
+      if (option === 1) {
+        alert('voce nem tem carteira, sai fora');
+        return;
+      }
+      if (option === 2) {
+        alert('ta bem mudada pra quem amava motorola tijolão ein sokakos');
+        return;
+      }
+      if (option === 3) {
+        alert('a virginia nem deve ta no brasil, vai voar 15 horas pra madrid? vai infartar e eu nao quero virar viuvo');
+        return;
+      }
+      if (option === 4) {
+        goToPage(11);
+        return;
+      }
+    }
+
+    // ===== CONFETES =====
+    function createConfetti(layerId, pieces, fallMin, fallMax, spinMin, spinMax, delayMin, delayMax, opacityMin, opacityMax) {
+      const layer = document.getElementById(layerId);
+      const colors = ['#ff4d4d', '#ffd24d', '#4dff88', '#4da3ff', '#c44dff', '#ff7ad9', '#66f2ff'];
+
+      for (let i = 0; i < pieces; i++) {
+        const conf = document.createElement('div');
+        conf.className = 'confetti';
+
+        conf.style.left = Math.random() * 100 + 'vw';
+        conf.style.width = (6 + Math.random() * 10) + 'px';
+        conf.style.height = (10 + Math.random() * 16) + 'px';
+        conf.style.background = colors[Math.floor(Math.random() * colors.length)];
+
+        const fallDur = (fallMin + Math.random() * (fallMax - fallMin)).toFixed(2);
+        const spinDur = (spinMin + Math.random() * (spinMax - spinMin)).toFixed(2);
+        const delay = (delayMin + Math.random() * (delayMax - delayMin)).toFixed(2);
+        const op = (opacityMin + Math.random() * (opacityMax - opacityMin)).toFixed(2);
+
+        conf.style.animationDuration = `${fallDur}s, ${spinDur}s`;
+        conf.style.animationDelay = `${delay}s, ${delay}s`;
+        conf.style.opacity = op;
+
+        layer.appendChild(conf);
+      }
+    }
+
+    // Base: menos peças e mais lento
+    createConfetti('confettiBase', 70, 7.0, 12.0, 4.0, 8.0, 0.0, 6.0, 0.25, 0.75);
+
+    // Party: mais peças e mais rápido (só aparece na page12)
+    createConfetti('confettiParty', 140, 2.6, 4.8, 1.2, 2.6, 0.0, 2.5, 0.55, 1.00);
+
+    // ===== FOGOS (canvas) =====
+    let fwRunning = false;
+    let fwReq = null;
+    let fwLast = 0;
+    const bursts = [];
+    const FW_COLORS = ['#ff4d4d', '#ffd24d', '#4dff88', '#4da3ff', '#c44dff', '#ff7ad9', '#66f2ff'];
+
+    function resizeFireworks() {
+      const c = document.getElementById('fireworksCanvas');
+      const dpr = Math.max(1, window.devicePixelRatio || 1);
+      c.width = Math.floor(window.innerWidth * dpr);
+      c.height = Math.floor(window.innerHeight * dpr);
+      c.style.width = window.innerWidth + 'px';
+      c.style.height = window.innerHeight + 'px';
+      const ctx = c.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    window.addEventListener('resize', () => {
+      resizeFireworks();
+    });
+
+    function spawnBurst() {
+      const x = 80 + Math.random() * (window.innerWidth - 160);
+      const y = 80 + Math.random() * (window.innerHeight * 0.45);
+      const color = FW_COLORS[Math.floor(Math.random() * FW_COLORS.length)];
+      const particles = [];
+      const count = 28 + Math.floor(Math.random() * 22);
+
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2) * (i / count) + (Math.random() * 0.30);
+        const speed = 2.2 + Math.random() * 3.5;
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 1,
+          color
+        });
+      }
+
+      bursts.push({ particles });
+    }
+
+    function updateFireworks(dt) {
+      const gravity = 1.8;
+      for (let b = bursts.length - 1; b >= 0; b--) {
+        const burst = bursts[b];
+        for (let p = burst.particles.length - 1; p >= 0; p--) {
+          const part = burst.particles[p];
+          part.vy += gravity * dt;
+          part.x += part.vx * (dt * 60);
+          part.y += part.vy * (dt * 60);
+          part.life -= 0.85 * dt;
+          if (part.life <= 0) burst.particles.splice(p, 1);
+        }
+        if (burst.particles.length === 0) bursts.splice(b, 1);
+      }
+    }
+
+    function drawFireworks() {
+      const c = document.getElementById('fireworksCanvas');
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+      // leve brilho escuro só pra dar contraste nos fogos
+      ctx.globalAlpha = 0.14;
+      ctx.fillStyle = '#000';
+      ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
+      ctx.globalAlpha = 1;
+
+      for (const burst of bursts) {
+        for (const p of burst.particles) {
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x, p.y, 3.2, 3.2);
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function fireworksLoop(ts) {
+      if (!fwRunning) return;
+      if (!fwLast) fwLast = ts;
+      const dt = Math.min(0.033, (ts - fwLast) / 1000);
+      fwLast = ts;
+
+      if (Math.random() < 0.095) spawnBurst();
+
+      updateFireworks(dt);
+      drawFireworks();
+      fwReq = requestAnimationFrame(fireworksLoop);
+    }
+
+    function startFireworks() {
+      if (fwRunning) return;
+      fwRunning = true;
+      fwLast = 0;
+      resizeFireworks();
+      fwReq = requestAnimationFrame(fireworksLoop);
+    }
+
+    function stopFireworks() {
+      fwRunning = false;
+      if (fwReq) cancelAnimationFrame(fwReq);
+      fwReq = null;
+      bursts.length = 0;
+      const c = document.getElementById('fireworksCanvas');
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    }
+  </script>
+
+</body>
+</html>
